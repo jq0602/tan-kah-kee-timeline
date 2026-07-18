@@ -1,0 +1,328 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Interactive Timeline</title>
+
+
+<style>
+body{
+    margin:0;
+    font-family:Arial, sans-serif;
+    background:#f0f9ff;
+}
+
+
+header{
+    background:#4CAF50;
+    color:white;
+    text-align:center;
+    padding:20px;
+    font-size:32px;
+}
+
+
+.container{
+    max-width:900px;
+    margin:auto;
+    padding:20px;
+}
+
+
+.form{
+    background:white;
+    padding:20px;
+    border-radius:15px;
+    box-shadow:0 5px 10px rgba(0,0,0,.15);
+    margin-bottom:30px;
+}
+
+
+input, textarea{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    margin-bottom:15px;
+    border-radius:10px;
+    border:2px solid #ddd;
+    font-size:18px;
+}
+
+
+button{
+    background:#ff9800;
+    color:white;
+    border:none;
+    padding:12px 20px;
+    font-size:18px;
+    border-radius:10px;
+    cursor:pointer;
+}
+
+
+button:hover{
+    background:#e68900;
+}
+
+
+.timeline{
+    position:relative;
+    margin-left:20px;
+}
+
+
+.timeline:before{
+    content:"";
+    position:absolute;
+    left:22px;
+    top:0;
+    bottom:0;
+    width:6px;
+    background:#4CAF50;
+}
+
+
+.event{
+    position:relative;
+    background:white;
+    margin:20px 0 20px 60px;
+    padding:20px;
+    border-radius:15px;
+    box-shadow:0 5px 10px rgba(0,0,0,.15);
+}
+
+
+.event:before{
+    content:"";
+    position:absolute;
+    left:-50px;
+    top:25px;
+    width:25px;
+    height:25px;
+    background:#ff9800;
+    border-radius:50%;
+    border:5px solid white;
+}
+
+
+.date{
+    color:#4CAF50;
+    font-weight:bold;
+    font-size:22px;
+}
+
+
+.description{
+    margin-top:10px;
+    font-size:18px;
+}
+
+
+.buttons{
+    margin-top:15px;
+}
+
+
+.edit{
+    background:#2196F3;
+}
+
+
+.delete{
+    background:#f44336;
+}
+</style>
+
+
+</head>
+<body>
+
+
+<header>
+📚 My Interactive Timeline
+</header>
+
+
+<div class="container">
+
+
+<div class="form">
+
+
+<h2>Add a Timeline Event</h2>
+
+
+<input type="text" id="date" placeholder="Year or Date (e.g. 1770 or 1 Jan 2000)">
+
+
+<input type="text" id="title" placeholder="Title">
+
+
+<textarea id="description" placeholder="What happened?"></textarea>
+
+
+<button onclick="addEvent()">➕ Add Event</button>
+
+
+</div>
+
+
+<div class="timeline" id="timeline"></div>
+
+
+</div>
+
+
+<script>
+
+
+let events = JSON.parse(localStorage.getItem("timelineEvents")) || [];
+
+
+function save(){
+    localStorage.setItem("timelineEvents", JSON.stringify(events));
+}
+
+
+function render(){
+
+
+    const timeline=document.getElementById("timeline");
+
+
+    timeline.innerHTML="";
+
+
+    events.forEach((event,index)=>{
+
+
+        timeline.innerHTML += `
+        <div class="event">
+
+
+            <div class="date">${event.date}</div>
+
+
+            <h2>${event.title}</h2>
+
+
+            <div class="description">${event.description}</div>
+
+
+            <div class="buttons">
+                <button class="edit" onclick="editEvent(${index})">✏️ Edit</button>
+                <button class="delete" onclick="deleteEvent(${index})">🗑 Delete</button>
+            </div>
+
+
+        </div>
+        `;
+
+
+    });
+
+
+}
+
+
+function addEvent(){
+
+
+    const date=document.getElementById("date").value.trim();
+    const title=document.getElementById("title").value.trim();
+    const description=document.getElementById("description").value.trim();
+
+
+    if(date=="" || title==""){
+        alert("Please enter a date and title!");
+        return;
+    }
+
+
+    events.push({
+        date,
+        title,
+        description
+    });
+
+
+    save();
+    render();
+
+
+    document.getElementById("date").value="";
+    document.getElementById("title").value="";
+    document.getElementById("description").value="";
+}
+
+
+function deleteEvent(index){
+
+
+    if(confirm("Delete this event?")){
+
+
+        events.splice(index,1);
+
+
+        save();
+
+
+        render();
+
+
+    }
+
+
+}
+
+
+function editEvent(index){
+
+
+    const event=events[index];
+
+
+    const newDate=prompt("Edit Date",event.date);
+
+
+    if(newDate===null) return;
+
+
+    const newTitle=prompt("Edit Title",event.title);
+
+
+    if(newTitle===null) return;
+
+
+    const newDescription=prompt("Edit Description",event.description);
+
+
+    if(newDescription===null) return;
+
+
+    events[index]={
+        date:newDate,
+        title:newTitle,
+        description:newDescription
+    };
+
+
+    save();
+
+
+    render();
+
+
+}
+
+
+render();
+
+
+</script>
+
+
+</body>
+</html>
